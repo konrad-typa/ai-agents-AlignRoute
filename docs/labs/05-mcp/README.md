@@ -141,7 +141,7 @@ W hoście obsługującym lokalne serwery MCP stdio ustaw poniższe pola. Zastąp
   "mcpServers": {
     "caddy-lab": {
       "command": "dotnet",
-      "args": ["/ABSOLUTNA/SCIEZKA/docs/labs/05-mcp/src/Caddy.Mcp/bin/Debug/net10.0/Caddy.Mcp.dll"]
+      "args": ["/Users/konradt/Desktop/ai-agents-AlignRoute/docs/labs/05-mcp/src/Caddy.Mcp/bin/Debug/net10.0/Caddy.Mcp.dll"]
     }
   }
 }
