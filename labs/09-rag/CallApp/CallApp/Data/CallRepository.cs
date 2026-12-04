@@ -291,7 +291,7 @@ public sealed class CallRepository(string connectionString, int embeddingDimensi
         string query,
         float[] queryEmbedding,
         int topK = 5,
-        double minVectorSimilarity = 0.58,
+        double minVectorSimilarity = 0.50,
         double minLexicalScore = 0.65,
         SearchFilter? filter = null,
         CancellationToken ct = default)

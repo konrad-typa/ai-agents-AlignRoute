@@ -36,7 +36,7 @@ switch (command)
         if (args.Length < 2)
         {
             Console.Error.WriteLine(
-                "Użycie: dotnet run -- search [\"<zapytanie>\"] [--client K001] [--phone \"+48 000 000 102\"] [--top N] [--min-sim 0.58]");
+                "Użycie: dotnet run -- search [\"<zapytanie>\"] [--client K001] [--phone \"+48 000 000 102\"] [--top N] [--min-sim 0.50]");
             return 1;
         }
 
@@ -50,7 +50,7 @@ switch (command)
         if (args.Length < 2)
         {
             Console.Error.WriteLine(
-                "Użycie: dotnet run -- ask \"<pytanie>\" [--client K001] [--phone \"+48 000 000 102\"] [--top N] [--min-sim 0.58]");
+                "Użycie: dotnet run -- ask \"<pytanie>\" [--client K001] [--phone \"+48 000 000 102\"] [--top N] [--min-sim 0.50]");
             return 1;
         }
 
@@ -264,7 +264,7 @@ static async Task RunInteractiveAsync(AppConfig config, CallRepository repositor
             continue;
         }
 
-        var effectiveMinSim = activeFilter.HasAny ? 0.45 : 0.58;
+        var effectiveMinSim = activeFilter.HasAny ? 0.42 : 0.50;
 
         if (input.StartsWith(":search", StringComparison.OrdinalIgnoreCase))
         {
@@ -435,7 +435,7 @@ static ParsedSearchArgs ParseSearchArgs(string[] tokens)
         : PhoneNormalizer.Normalize(rawPhone);
 
     var filter = new SearchFilter(clientId, rawPhone, normalizedPhone);
-    var minSim = explicitMinSim ?? (filter.HasAny ? 0.45 : 0.58);
+    var minSim = explicitMinSim ?? (filter.HasAny ? 0.42 : 0.50);
 
     return new ParsedSearchArgs(
         Query: string.Join(' ', queryParts),
