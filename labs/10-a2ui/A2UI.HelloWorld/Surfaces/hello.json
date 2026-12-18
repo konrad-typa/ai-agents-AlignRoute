@@ -1,0 +1,90 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "hello",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "hello",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "firstNameInput",
+            "lastNameInput",
+            "submitButton",
+            "resultText"
+          ]
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Hello Form"
+        },
+        {
+          "id": "firstNameInput",
+          "component": "TextField",
+          "label": "Imię",
+          "variant": "shortText",
+          "value": { "@path": "/user/firstName" }
+        },
+        {
+          "id": "lastNameInput",
+          "component": "TextField",
+          "label": "Nazwisko",
+          "variant": "shortText",
+          "value": { "@path": "/user/lastName" }
+        },
+        {
+          "id": "submitButton",
+          "component": "Button",
+          "child": "submitLabel",
+          "action": {
+            "event": {
+              "name": "submitForm",
+              "context": {
+                "firstName": { "@path": "/user/firstName" },
+                "lastName": { "@path": "/user/lastName" }
+              }
+            }
+          }
+        },
+        {
+          "id": "submitLabel",
+          "component": "Text",
+          "text": "Przywitaj"
+        },
+        {
+          "id": "resultText",
+          "component": "Text",
+          "text": { "@path": "/result" }
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "hello",
+      "path": "/user",
+      "value": {
+        "firstName": "",
+        "lastName": ""
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "hello",
+      "path": "/result",
+      "value": "Wprowadź swoje dane."
+    }
+  }
+]

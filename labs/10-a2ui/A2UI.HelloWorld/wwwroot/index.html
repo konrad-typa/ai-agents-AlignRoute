@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hello Agent (A2UI + PCSS)</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 760px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            line-height: 1.5;
+        }
+        textarea {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0.5rem 0;
+            padding: 0.5rem;
+            font: inherit;
+        }
+        .controls, .presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 0.5rem 0;
+        }
+        button {
+            padding: 0.45rem 0.9rem;
+            cursor: pointer;
+            font: inherit;
+        }
+        #status {
+            color: #444;
+            min-height: 1.5em;
+        }
+    </style>
+</head>
+<body>
+    <h1>Hello Agent</h1>
+    <label for="prompt">Opisz interfejs:</label>
+    <textarea id="prompt" rows="4" cols="60" placeholder="np. Przygotuj formularz rezerwacji sali..."></textarea>
+
+    <div class="presets">
+        <button type="button" data-prompt="Przygotuj formularz rezerwacji sali. Uwzględnij nazwę sali, datę, godzinę i nazwisko organizatora.">Rezerwacja sali</button>
+        <button type="button" data-prompt="Przygotuj formularz zgłoszenia awarii urządzenia. Uwzględnij nazwę urządzenia i opis awarii.">Zgłoszenie awarii</button>
+        <button type="button" data-prompt="Przygotuj formularz wyszukiwania adresu. Uwzględnij ulicę, numer budynku i numer lokalu.">Wyszukiwanie adresu</button>
+        <button type="button" data-prompt="Przygotuj formularz rejestracji na warsztaty. Uwzględnij imię, nazwisko, adres e-mail oraz pole wyboru (CheckBox) akceptacji regulaminu.">Warsztaty (CheckBox)</button>
+    </div>
+
+    <div class="controls">
+        <button id="generate">Generuj</button>
+        <button id="loadReference" type="button">Wczytaj formularz referencyjny (ćw. 04)</button>
+    </div>
+
+    <p id="status" role="status"></p>
+    <hr>
+    <main id="container"></main>
+
+    <script type="module">
+        import { A2uiSurface } from
+            "https://esm.sh/@a2ui/lit@0.17.1";
+
+        import { MessageProcessor } from
+            "https://esm.sh/@a2ui/web_core@0.18.0";
+
+        import { basicCatalog } from
+            "https://esm.sh/@a2ui/web_core@0.18.0/catalogs/basic/v1";
+
+        const container = document.getElementById("container");
+        const status = document.getElementById("status");
+        const generate = document.getElementById("generate");
+        const loadReference = document.getElementById("loadReference");
+        const promptInput = document.getElementById("prompt");
+
+        console.log("Catalog:", basicCatalog.id);
+
+        document.querySelectorAll("[data-prompt]").forEach(btn => {
+            btn.addEventListener("click", () => {
+                promptInput.value = btn.dataset.prompt;
+            });
+        });
+
+        function createProcessor() {
+            const processor = new MessageProcessor(
+                [basicCatalog], undefined, {
+                    unifiedOutbound: true,
+                    outboundListener: async message => {
+                        console.log("Outbound:", message);
+                        if (!message.action) return;
+
+                        try {
+                            const response = await fetch("/api/action", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify(message)
+                            });
+
+                            if (!response.ok)
+                                throw new Error("HTTP " + response.status);
+
+                            const messages = await response.json();
+                            console.log("Inbound:", messages);
+                            processor.processMessages(messages);
+                        } catch (error) {
+                            status.textContent = error.message;
+                        }
+                    }
+                }
+            );
+
+            processor.onSurfaceCreated(surface => {
+                const element = new A2uiSurface();
+                element.surface = surface;
+                container.appendChild(element);
+            });
+
+            return processor;
+        }
+
+        loadReference.onclick = async () => {
+            status.textContent = "Wczytywanie formularza referencyjnego…";
+            container.replaceChildren();
+            try {
+                const response = await fetch("/api/ui");
+                if (!response.ok)
+                    throw new Error("HTTP " + response.status);
+
+                const messages = await response.json();
+                console.log("Inbound (reference):", messages);
+                const processor = createProcessor();
+                processor.processMessages(messages);
+                status.textContent = "";
+            } catch (error) {
+                status.textContent = "Błąd: " + error.message;
+            }
+        };
+
+        generate.onclick = async () => {
+            const prompt = promptInput.value.trim();
+            if (!prompt) {
+                status.textContent = "Wprowadź polecenie.";
+                return;
+            }
+
+            generate.disabled = true;
+            status.textContent = "Generowanie interfejsu…";
+            container.replaceChildren();
+
+            try {
+                const response = await fetch("/api/generate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ prompt })
+                });
+
+                if (!response.ok)
+                    throw new Error(await response.text());
+
+                const messages = await response.json();
+                console.log("Generated A2UI:", messages);
+                const processor = createProcessor();
+                processor.processMessages(messages);
+                status.textContent = "";
+            } catch (error) {
+                status.textContent = "Błąd: " + error.message;
+            } finally {
+                generate.disabled = false;
+            }
+        };
+    </script>
+</body>
+</html>
